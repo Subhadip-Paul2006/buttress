@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Account for variadic parameter annotations in synchronous and
   asynchronous functions during lazy import analysis.
 
+### Added
+- **Local LSP diagnostic adapter foundation (#5)**: Reuse project analysis for local, UTF-16 LSP diagnostic notifications, stale URI clearing and cancellation. This independent integration does not add a watch mode or full language server command. See [adapter documentation](docs/lsp-diagnostics.md).
+
 ### Fixed
 - **Scoped Ignore Matching in `filter_ignored_edges()` (#193)**: Added an optional `edge_in_scope` predicate to `filter_ignored_edges()` in `src/buttress/contracts/base.py` (with `reachable_nodes()` for path-based contracts) and updated `ForbiddenContract`, `IndependenceContract`, `ModulePolicyContract`, `PublicInterfaceContract`, and `DeclarativeContract` so unrelated out-of-scope edges and self-loops no longer mark `ignore_imports` rules as matched and hide stale `unmatched_ignore` findings. Added regression tests in `tests/unit/test_contracts.py`.
 - **All-Chains Cycle Discovery and Deterministic Ordering (#205)**: Updated `DependencyGraph.find_all_chains()` to discover simple cycles when the source equals the target and traverse dependencies in sorted order for deterministic results. Added regression tests for cycle closure, self-loops, depth boundaries, and cross-hash-seed ordering.
