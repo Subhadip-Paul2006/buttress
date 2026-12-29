@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   asynchronous functions during lazy import analysis.
 
 ### Fixed
+- **SQLite Cache Session Safety (#189)**: Cache sessions propagate caller exceptions without destructive recovery, roll back failed work, and reuse thread-local connections for graph operations, cache clearing, statistics, and integrity verification.
 - **All-Chains Cycle Discovery and Deterministic Ordering (#205)**: Updated `DependencyGraph.find_all_chains()` to discover simple cycles when the source equals the target and traverse dependencies in sorted order for deterministic results. Added regression tests for cycle closure, self-loops, depth boundaries, and cross-hash-seed ordering.
 - **TOML Writer Multiline String and Nested Array Corruption (#183)**: Updated `patch_toml_keys_preserving_comments()` in `src/buttress/configuration/writer.py` to track TOML bracket depth and multiline string state across lines, so table headers inside triple-quoted strings and nested array item lines are not treated as sections and keys following triple-quoted array items are preserved. Added regression tests in `tests/unit/test_configuration.py`.
 - **Case-Sensitive Module, Policy, and Suppression Pattern Matching (#195)**: Replaced `fnmatch.fnmatch()` with `fnmatch.fnmatchcase()` in `src/buttress/domain/module.py`, `src/buttress/domain/policy.py`, and `src/buttress/domain/suppression.py` so glob matching is case-sensitive on Windows as well as Linux/macOS, with regression tests in `tests/unit/test_domain_models.py`.
