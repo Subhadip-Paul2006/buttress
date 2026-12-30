@@ -132,6 +132,34 @@ def test_diagnostic_mapping_does_not_follow_symlinks_outside(tmp_path: Path) -> 
     ) == {}
 
 
+@pytest.mark.parametrize("exc", [RuntimeError("symlink loop"), OSError("permission denied")])
+def test_diagnostic_mapping_fails_closed_on_unresolvable_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exc: Exception,
+) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    good = root / "good.py"
+    good.write_text("import a\n", encoding="utf-8")
+    unresolvable = root / "loop.py"
+    orig_resolve = Path.resolve
+
+    def _resolve(self: Path, *args: Any, **kwargs: Any) -> Path:
+        if self.name == "loop.py":
+            raise exc
+        return orig_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", _resolve)
+    grouped = diagnostics_by_uri(
+        root,
+        [
+            _finding(Severity.ERROR, SourceLocation(unresolvable, 1, 0), "loop"),
+            _finding(Severity.ERROR, SourceLocation(good, 1, 0), "good"),
+        ],
+    )
+    assert list(grouped) == [good.as_uri()]
+    assert [diagnostic["code"] for diagnostic in grouped[good.as_uri()]] == ["good"]
+
+
 def test_refresh_uses_real_coordinator_replaces_and_clears_saved_files(
     configured_project: Project,
 ) -> None:

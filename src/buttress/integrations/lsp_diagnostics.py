@@ -8,8 +8,10 @@ from threading import Lock
 from typing import BinaryIO, Iterable, TypedDict
 
 from buttress.api import Project
+from buttress.domain.exceptions import SecurityTraversalError
 from buttress.domain.finding import Finding, Severity
 from buttress.domain.module import SourceLocation
+from buttress.utils.path_utils import validate_safe_path
 
 
 class Position(TypedDict):
@@ -76,15 +78,15 @@ def diagnostics_by_uri(project_root: Path, findings: Iterable[Finding]) -> dict[
     Only existing files inside the resolved project root are eligible. A
     finding without a valid source file/line cannot identify an editor range.
     """
-    root = project_root.resolve()
     source_lines: dict[Path, list[str] | None] = {}
     grouped: dict[str, list[Diagnostic]] = {}
     for finding in findings:
         location = finding.location
         if location is None:
             continue
-        path = (root / location.file_path).resolve()
-        if not path.is_relative_to(root):
+        try:
+            path = validate_safe_path(project_root / location.file_path, project_root)
+        except SecurityTraversalError:
             continue
         if path not in source_lines:
             if not path.is_file():
